@@ -53,6 +53,14 @@ jobs:
         env:
           GRADLE_OPTS: -Dorg.gradle.java.home=${{ env.JAVA_HOME }}
         run: ./gradlew ${{ matrix.shard.args }}
+      - name: Upload test results (JUnit XML)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-unit-${{ matrix.shard.name }}
+          path: '**/build/test-results/**/TEST-*.xml'
+          if-no-files-found: warn
+          retention-days: 90
 
   e2e:
     runs-on: ubuntu-latest
@@ -70,6 +78,14 @@ jobs:
         env:
           GRADLE_OPTS: -Dorg.gradle.java.home=${{ env.JAVA_HOME }}
         run: ./e2e/run-e2e.sh
+      - name: Upload test results (JUnit XML)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-e2e-full-cycle
+          path: e2e/build/test-results/test/TEST-*.xml
+          if-no-files-found: warn
+          retention-days: 90
 
   # REQ-007: Spring Cloud Gateway 프록시 스모크. run-gateway-e2e.sh가 gateway-service bootJar 빌드 +
   # 다운스트림 WireMock 스텁 + 빌더 탐색/생성/실행을 자체 풀사이클로 돌린다(e2e job과 동형, 독립 병렬).
@@ -86,6 +102,14 @@ jobs:
         env:
           GRADLE_OPTS: -Dorg.gradle.java.home=${{ env.JAVA_HOME }}
         run: ./e2e/run-gateway-e2e.sh
+      - name: Upload test results (JUnit XML)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-e2e-gateway
+          path: e2e/build/test-results/test/TEST-*.xml
+          if-no-files-found: warn
+          retention-days: 90
 
   # 프로젝트 자체 테스트 커버리지(제품 모듈 집계)를 측정해 PR에 리포트한다. 정보성(non-blocking):
   # release.needs에 넣지 않고 임계값 게이트도 두지 않는다. 분류 체계: docs/05-testing.md "커버리지" 절.
